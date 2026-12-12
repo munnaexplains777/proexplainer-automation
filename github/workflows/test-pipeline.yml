@@ -1,0 +1,35 @@
+name: Test Hindi voice and video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install edge-tts
+
+      - name: Make Hindi voice
+        run: |
+          edge-tts --voice hi-IN-MadhurNeural --text "नमस्ते! यह प्रो एक्सप्लेनर का पहला टेस्ट है। अगर आप यह आवाज़ सुन पा रहे हैं, तो हमारा सिस्टम काम कर रहा है।" --write-media voice.mp3
+
+      - name: Make test video
+        run: |
+          ffmpeg -y -f lavfi -i color=c=0x111827:s=1080x1920:r=30 -i voice.mp3 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac test.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: |
+            voice.mp3
+            test.mp4
